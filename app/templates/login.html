@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page %}login{% endblock %}
+{% block title %}Sign in{% endblock %}
+{% block nav %}{% endblock %}
+{% block main %}
+<h1>Learning App</h1>
+<form method="post" action="/login">
+  <label for="password">Password</label>
+  <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+  {% if error %}<p class="problem" role="alert">{{ error }}</p>{% endif %}
+  <div class="row"><button>Sign in</button></div>
+</form>
+{% endblock %}

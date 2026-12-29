@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block page %}item{% endblock %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block main %}
+<h1>{{ item.title }}</h1>
+{% if item.status == "ready" %}
+<p class="soft">
+  {% if topic %}Topic: <a href="/topics/{{ item.topic }}">{{ topic }}</a>{% endif %}
+  {% if page.author %}<br>By {{ page.author }}{% endif %}
+</p>
+{% if page.incomplete %}<p class="notice">The page seems to break off, perhaps at a paywall. The summary covers only the part the app could read.</p>{% endif %}
+<article class="page">{{ html }}</article>
+{% elif item.status == "failed" %}
+<p class="notice problem" role="alert">{{ item.error }}</p>
+{% else %}
+<p class="notice" data-busy role="status">The app is reading this. The summary will appear here. Articles are usually quick, long videos take a while.</p>
+{% endif %}
+<div class="actions row">
+  {% if item.url %}<a class="button quiet" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open original</a>{% endif %}
+  {% if item.status == "failed" %}<form method="post" action="/items/{{ item.id }}/retry"><button>Try again</button></form>{% endif %}
+  {% if item.status in ("ready", "failed") %}<form method="post" action="/items/{{ item.id }}/remove" data-confirm="Tap again to remove"><button class="danger">Remove</button></form>{% endif %}
+</div>
+{% endblock %}

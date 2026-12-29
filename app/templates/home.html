@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block page %}home{% endblock %}
+{% block main %}
+<h1>Saved</h1>
+<p id="notice" class="notice" role="status" {% if not problem %}hidden{% endif %}>{% if problem %}That could not be saved. Please try sharing it again.{% endif %}</p>
+<div id="install" class="notice" hidden>
+  <p>Install the app to find it in your phone's share menu.</p>
+  <button type="button">Install</button>
+</div>
+<form id="add" action="/share" method="post" enctype="multipart/form-data">
+  <label for="text">Add something</label>
+  <textarea id="text" name="text" rows="2" placeholder="Paste a link or write a note"></textarea>
+  <div class="row">
+    <button type="submit">Save</button>
+    <input class="file-input" type="file" id="files" name="files" multiple accept="application/pdf,image/jpeg,image/png,image/webp">
+    <label class="button quiet" for="files">Choose PDF or photos</label>
+    <span id="chosen" class="soft"></span>
+  </div>
+</form>
+<section id="items">
+{% if items %}
+<h2>Your library</h2>
+<ul class="list">
+  {% for item in items %}
+  <li {% if item.status in ("waiting", "reading") %}data-busy{% endif %}>
+    <a href="/items/{{ item.id }}">
+      <strong>{{ item.title }}</strong>
+      {% if item.status == "ready" %}<span class="soft">{{ topics.get(item.topic, "") }}</span>
+      {% elif item.status == "failed" %}<span class="soft problem">Couldn't be read</span>
+      {% elif item.status == "reading" %}<span class="soft">Reading it now…</span>
+      {% else %}<span class="soft">Saved, waiting to be read</span>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="soft">Nothing here yet. Share an article, video or PDF from another app, or add one above.</p>
+{% endif %}
+</section>
+{% endblock %}

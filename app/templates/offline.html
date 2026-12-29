@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block page %}offline{% endblock %}
+{% block title %}Offline{% endblock %}
+{% block main %}
+<h1>No connection</h1>
+<p id="notice" class="notice" role="status" hidden></p>
+<p>The app can't reach your library right now. You can still share things to it. They wait on your phone and are sent later.</p>
+<p><a class="button quiet" href="/">Try again</a></p>
+{% endblock %}

@@ -1,41 +1,30 @@
-# Persönliche Rohdaten — nie in Git
-raw/events/
-raw/assets/
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-.env
-venv/
-.venv/
-*.egg-info/
-
-# Obsidian intern
-.obsidian/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Anki-Export-Artefakte (generiert, kein Source) — Session 023
-out/
-
-# Personal data — lives in the private vault (KOS_VAULT_ROOT), never in this repo.
-# Anchored with a leading slash so sample_vault/wiki/ etc. stay tracked.
+# Personal data never goes into this public repository
+/data/
 /wiki/
 /raw/
+/items/
 /index.md
 /log.md
 /user_profile.md
 *.db
+.env
+/sample_vault/.app/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
 .pytest_cache/
 
-# Internal release / planning files (not part of the public repo)
+# Editors and systems
+.obsidian/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private planning files
 /PUBLIC_RELEASE_PLAN.md
 /RELEASE_PROMPTS.md
 /SUBMISSION_DRAFT.md

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page %}topics{% endblock %}
+{% block title %}Topics{% endblock %}
+{% block main %}
+<h1>Topics</h1>
+{% if topics %}
+<ul class="list">
+  {% for topic in topics %}
+  <li><a href="/topics/{{ topic.name }}"><strong>{{ topic.title }}</strong><span class="soft">{{ topic.count }} {{ "source" if topic.count == 1 else "sources" }}</span></a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="soft">Topics appear here once the app has read something you saved.</p>
+{% endif %}
+{% endblock %}
