@@ -5,6 +5,7 @@ Run it with:  uvicorn app.main:create_app --factory
 
 from __future__ import annotations
 
+import mimetypes
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -32,6 +33,10 @@ IMAGES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "ima
 
 
 def create_app(settings: Settings | None = None, reader: Reader | None = None) -> FastAPI:
+    # Windows can have other types registered, and with "nosniff" browsers then refuse the files.
+    mimetypes.add_type("text/javascript", ".js")
+    mimetypes.add_type("text/css", ".css")
+
     settings = settings or load_settings()
     auth = sessions.Auth(settings.vault, settings.password)
     items = ItemStore(settings.vault)

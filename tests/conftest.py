@@ -39,7 +39,9 @@ def no_network(monkeypatch):
     real = socket.socket.connect
 
     def connect(self, address):
-        if self.family in (socket.AF_INET, socket.AF_INET6):
+        # Windows connects to itself to start an event loop; that never leaves the computer.
+        if (self.family in (socket.AF_INET, socket.AF_INET6)
+                and address[0] not in ("127.0.0.1", "::1")):
             raise AssertionError(f"test tried to reach {address}")
         return real(self, address)
 

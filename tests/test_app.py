@@ -1,3 +1,5 @@
+import mimetypes
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -164,3 +166,16 @@ def test_own_forms_work_with_the_origin_browsers_send(client):
     item_id = saved(client, text="A note").json()["id"]
     own = {"origin": "http://testserver"}
     assert client.post(f"/items/{item_id}/remove", headers=own).status_code == 303
+
+
+def test_scripts_and_styles_load_whatever_windows_has_registered(settings, reader):
+    before = {ending: mimetypes.types_map.get(ending) for ending in (".js", ".css")}
+    try:
+        for ending in before:
+            mimetypes.add_type("text/plain", ending)
+        with TestClient(create_app(settings, reader)) as client:
+            assert client.get("/static/app.js").headers["content-type"].startswith("text/javascript")
+            assert client.get("/static/style.css").headers["content-type"].startswith("text/css")
+    finally:
+        for ending, kind in before.items():
+            mimetypes.add_type(kind, ending)
