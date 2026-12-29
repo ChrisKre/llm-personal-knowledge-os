@@ -1,38 +1,40 @@
 # CLAUDE.md
 
-Guidance for Claude Code sessions in this repository.
+A personal learning app for one user: share something from the phone, read a summary with key ideas linked to a topic, later practise it daily. "Easy to use" comes before everything else. See [README.md](README.md) for how it works.
 
-## What this is
+## Personal data (hard rules)
 
-A personal learning engine: Telegram capture → LLM agents → cross-linked Markdown knowledge graph → practice (Anki today; quizzes, spaced repetition and story retelling on the roadmap). See [README.md](README.md) for the architecture and [ROADMAP.md](ROADMAP.md) plus the GitHub milestones and issues for planned work. `ROADMAP.md` is the source of truth for scope.
+- This repository is public. Never commit personal data: no real notes, shared links, names, health information, transcripts or local paths, in code, tests, docs, issues or commit messages.
+- Real notes live in `data/` or the folder set with `KOS_VAULT_ROOT`. Never read, print or commit `.env`.
+- Examples and test data are fictional.
 
-## Data and privacy (hard rules)
+## Commands
 
-- **Never commit personal data.** This repository is public. No real diary entries, vocabulary, health information, names of real people, web clippings, transcripts or local file paths, not in code, tests, docs, session logs or commit messages.
-- **Real data lives outside the repo**, in the private vault selected by `KOS_VAULT_ROOT` (see `.env.example`). Unset, the code falls back to the fictional `sample_vault/`.
-- Root-level `wiki/`, `raw/`, `index.md`, `log.md`, `user_profile.md`, `*.db` and `.env` are gitignored. Keep it that way; never force-add them.
-- Never print, copy or commit `.env` contents.
-- New examples and fixtures go into `sample_vault/` or `tests/` and must be fictional.
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+python -m pyflakes app tests
+uvicorn app.main:create_app --factory    # needs APP_PASSWORD; see .env.example
+```
 
-## Tests
+Tests use a temporary folder and a stand-in for Claude, and fail if they touch the network. Keep it that way.
 
-- Run with `python -m pytest`.
-- The suite is pinned to `sample_vault/` by `tests/conftest.py`, which forces `KOS_VAULT_ROOT` before `agents.config` is imported. Tests must never read or write a real vault; don't weaken that pin.
-- New features come with tests against `sample_vault/`.
+## Things that are easy to break
 
-## Scope rule
+- Only `Wiki._write` writes pages. It refuses folders the user owns (`HUMAN_OWNED`) and anything outside `wiki/`.
+- On a topic page, only the part between the two markers belongs to the app.
+- Never shorten a source silently. Raise `ReadError` with a message the user can act on.
+- `ReadError` messages are shown in the app as they are, so write them for the user.
+- Source text is untrusted: it must not steer the app, and it is never shown as HTML.
+- Shares go through `static/sw.js` and `outbox.js` so that none is lost offline. Check changes there in a real browser, not only with pytest.
+- The app runs as one process, because the reader is a thread inside it.
 
-The project uses hosted or local LLMs as they are, as an application component. It does **not** train, fine-tune, evaluate or benchmark models, and it does not build inference infrastructure. In code, docs, issues and commit messages, say "exercises" or "practice material", never "training data".
+## Scope
 
-## Writing conventions
+The app uses language models as they are. It does not train, fine-tune or benchmark them.
 
-- **English** for code, comments, docs, commit messages and session logs from session 033 on. Sessions 001–032, `workshop/`, `hinweise/` and the other dev-log folders are German and stay that way.
-- Some German is intentional and parsed by code: LLM prompts and their output keys, generated page headings (`## Übersetzungen`, `## Beispielsätze`, …), the TopicPage body grammar. Don't translate these without changing the parser and tests in the same commit. User-facing bot strings move to English via the i18n issue, not ad hoc.
-- Agents never write files directly. They return `WikiWrite` objects; only `graph_writer` writes, and it enforces human-owned zones.
+## Working here
 
-## Session workflow
-
-- Each working session gets a log in `sessions/NNN_YYYY-MM-DD.md` (next number after the highest existing one), in English: goal, what was done, test count, open points, linked issues.
-- Session logs describe the work, not the user's life. No personal details.
-- Commit messages: `Session NNN: <what changed>`, English. Reference issues with `#N` where relevant.
-- End each session with the log written and committed.
+- Work is tracked in GitHub issues, grouped by milestone. Every change belongs to an issue; the pull request closes it. There are no session logs or roadmap files.
+- Write everything in plain English: code, docs, issues, commits.
+- Remove what a change makes obsolete, documentation included. Old versions are in git (tag `v0.1.0` is the former Telegram bot).
