@@ -68,5 +68,6 @@ def article(html: bytes, url: str) -> Source:
     if len(text.split()) < MIN_WORDS:
         raise ReadError("There was hardly any text on this page. It may need a login, or load "
                         f"its text only in a browser. {SHARE_INSTEAD}")
-    byline = f"By {found.author}\n\n" if found.author else ""
+    # The author is guessed from the page code and sometimes wrong, so the label says so.
+    byline = f"[Possible author: {found.author}]\n\n" if found.author else ""
     return Source(title=found.title or urlsplit(url).hostname or url, text=byline + text)
