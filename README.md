@@ -31,17 +31,40 @@ flowchart LR
 
 ## Try it on your computer
 
-Needs Python 3.11 or newer.
+Needs Python 3.11 or newer. On Windows, in PowerShell:
 
-```bash
-python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env      # set APP_PASSWORD, ANTHROPIC_API_KEY and APP_INSECURE_COOKIES=1
-cp -r sample_vault data   # optional: start with two fictional notes
-uvicorn app.main:create_app --factory
+```powershell
+git clone https://github.com/ChrisKre/llm-personal-knowledge-os.git
+cd llm-personal-knowledge-os
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
+notepad .env
+.venv\Scripts\python -m uvicorn app.main:create_app --factory
 ```
 
-Open http://localhost:8000. To use it from your phone it needs a server: see [Put the app on a server](doc/DEPLOY.md).
+On macOS and Linux, use `python3` instead of `py` and `.venv/bin/python` instead of `.venv\Scripts\python`.
+
+In `.env`, set `APP_PASSWORD` and remove the `#` in front of `APP_INSECURE_COOKIES=1`. Set `ANTHROPIC_API_KEY` if you have a key. Without one you can sign in and save, and the summaries follow once you add a key, restart and tap *Try again*.
+
+Open http://localhost:8000. To start with two fictional notes, copy the folder `sample_vault` to `data` before the first start.
+
+### Try it on your phone
+
+Android offers the share menu only to apps installed from a secure address. A [Cloudflare quick tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) gives your computer a temporary one, without an account. Leave the app running and enter in a second window:
+
+```powershell
+winget install --id Cloudflare.cloudflared
+cloudflared tunnel --url http://localhost:8000
+```
+
+Open the `https://….trycloudflare.com` address it prints in Chrome on the phone, sign in, and choose *Install app* in the menu.
+
+- **Anyone who has the address can reach the sign-in page.** Use a long, unique password and stop the tunnel with Ctrl+C when you are done. The traffic passes through Cloudflare.
+- The address changes with every start, so remove the app from the phone and install it again each time.
+- It works only while your computer, the app and the tunnel are running.
+
+For everyday use, [put the app on a server](doc/DEPLOY.md).
 
 ## Code
 
